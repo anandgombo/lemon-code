@@ -1,0 +1,13 @@
+{% extends "base_public.html" %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+<div class="auth-main" style="min-height: 70vh;">
+  <div class="auth-card">
+    <p class="eyebrow">403 · Access denied</p>
+    <h1>Your role cannot open this page</h1>
+    <p class="lead-sm">You are signed in, but this action is limited to project managers or admins — or to members of the project/team you were trying to change. Ask a manager to grant access, or switch to an account that has the right role.</p>
+    <a class="btn btn-lc w-100" href="{% url 'core:dashboard' %}">Back to dashboard</a>
+    <p class="auth-footer"><a href="{% url 'core:home' %}">Go to the home page</a></p>
+  </div>
+</div>
+{% endblock %}

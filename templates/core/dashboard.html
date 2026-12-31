@@ -10,7 +10,9 @@
   </div>
   <div class="page-actions">
     <a class="btn btn-ghost" href="{% url 'reports:index' %}">View reports</a>
-    <a class="btn btn-ghost" href="{% url 'projects:create' %}">New project</a>
+    {% if user.is_manager %}
+      <a class="btn btn-ghost" href="{% url 'projects:create' %}">New project</a>
+    {% endif %}
     <a class="btn btn-lc" href="{% url 'tasks:create' %}">New task</a>
   </div>
 </div>
@@ -66,8 +68,12 @@
         {% else %}
           <div class="empty-state py-4">
             <h3>No projects to chart yet</h3>
-            <p>Create your first project and add tasks to start tracking progress.</p>
-            <a class="btn btn-lc btn-sm" href="{% url 'projects:create' %}">Create project</a>
+            {% if user.is_manager %}
+              <p>Create your first project and add tasks to start tracking progress.</p>
+              <a class="btn btn-lc btn-sm" href="{% url 'projects:create' %}">Create project</a>
+            {% else %}
+              <p>You are not on any project yet. A project manager will add you to a project when it is ready.</p>
+            {% endif %}
           </div>
         {% endif %}
       </div>
