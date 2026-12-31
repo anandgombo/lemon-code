@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Profile &amp; settings{% endblock %}
+{% block topbar_title %}Profile{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Profile &amp; settings</h1>
+    <p>Manage how you appear to teammates and keep your account details current.</p>
+  </div>
+</div>
+<div class="detail-grid">
+  <div class="d-grid gap-3">
+    <section class="card-lc">
+      <div class="card-head"><h2>Account details</h2></div>
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          {% if profile.avatar %}<img class="avatar avatar-lg" src="{{ profile.avatar.url }}" alt="Profile avatar for {{ user.display_name }}">{% else %}<span class="avatar avatar-lg" aria-hidden="true">{{ user.initials }}</span>{% endif %}
+          <div>
+            <div class="fw-bold fs-5">{{ user.display_name }}</div>
+            <div class="text-muted">@{{ user.username }} &middot; {{ user.get_role_display }}</div>
+            <div class="mt-1">
+              {% if user.email_verified %}<span class="badge-soft status-done">Email verified</span>{% else %}<span class="badge-soft status-on_hold">Email not verified</span>{% endif %}
+            </div>
+          </div>
+        </div>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="form_type" value="account">
+          <div class="form-grid">
+            {% include "partials/form_field.html" with field=account_form.first_name %}
+            {% include "partials/form_field.html" with field=account_form.last_name %}
+            {% include "partials/form_field.html" with field=account_form.email wrapper_class="span-2" %}
+          </div>
+          <button class="btn btn-lc" type="submit">Save account details</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="card-lc">
+      <div class="card-head"><h2>Developer profile</h2></div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="form_type" value="profile">
+          <div class="form-grid">
+            {% include "partials/form_field.html" with field=profile_form.avatar wrapper_class="span-2" %}
+            {% include "partials/form_field.html" with field=profile_form.job_title %}
+            {% include "partials/form_field.html" with field=profile_form.location %}
+            {% include "partials/form_field.html" with field=profile_form.website %}
+            {% include "partials/form_field.html" with field=profile_form.github_username %}
+            {% include "partials/form_field.html" with field=profile_form.bio wrapper_class="span-2" %}
+          </div>
+          <button class="btn btn-lc" type="submit">Save profile</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <aside class="d-grid gap-3">
+    <section class="card-lc">
+      <div class="card-head"><h2>Security</h2></div>
+      <div class="card-body">
+        <p class="text-muted small">Passwords are hashed securely by Django. You can change yours at any time.</p>
+        <a class="btn btn-ghost w-100" href="{% url 'accounts:password_reset' %}">Change password</a>
+      </div>
+    </section>
+    <section class="card-lc">
+      <div class="card-head"><h2>Account summary</h2></div>
+      <div class="card-body">
+        <ul class="meta-list">
+          <li><span class="k">Role</span><span class="v">{{ user.get_role_display }}</span></li>
+          <li><span class="k">Username</span><span class="v">{{ user.username }}</span></li>
+          <li><span class="k">Joined</span><span class="v">{{ user.date_joined|date:"d M Y" }}</span></li>
+          <li><span class="k">Last login</span><span class="v">{{ user.last_login|date:"d M Y, H:i"|default:"—" }}</span></li>
+        </ul>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

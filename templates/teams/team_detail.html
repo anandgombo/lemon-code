@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ team.name }}{% endblock %}
+{% block topbar_title %}Teams{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="mb-2"><a class="small" href="{% url 'teams:list' %}">&larr; All teams</a></div>
+    <h1>{{ team.name }}</h1>
+    <p>{{ team.description|default:"No description has been added yet."|linebreaksbr }}</p>
+  </div>
+  <div class="page-actions">
+    {% if can_manage %}<a class="btn btn-ghost" href="{% url 'teams:edit' team.slug %}">Edit team</a>{% endif %}
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="d-grid gap-3">
+    <section class="card-lc">
+      <div class="card-head"><h2>Members</h2><span class="badge-soft">{{ members|length }}</span></div>
+      <div class="card-body">
+        {% for membership in members %}
+          <div class="d-flex align-items-center gap-2 mb-3">
+            {% if membership.user.profile.avatar %}<img class="avatar avatar-sm" src="{{ membership.user.profile.avatar.url }}" alt="">{% else %}<span class="avatar avatar-sm" aria-hidden="true">{{ membership.user.initials }}</span>{% endif %}
+            <div class="flex-grow-1">
+              <div class="fw-semibold small">{{ membership.user.display_name }} <span class="text-muted fw-normal">@{{ membership.user.username }}</span></div>
+              <div class="text-muted small">{{ membership.get_role_display }} &middot; joined {{ membership.joined_at|date:"d M Y" }}</div>
+            </div>
+            {% if can_manage and membership.user_id != team.owner_id and membership.role != "owner" and membership.user_id != user.id %}
+              <form method="post" action="{% url 'teams:remove_member' team.slug membership.pk %}" onsubmit="return confirm('Remove {{ membership.user.username|escapejs }} from this team?');">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-danger-soft" type="submit">Remove</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card-lc">
+      <div class="card-head"><h2>Team projects</h2></div>
+      <div class="card-body">
+        {% if projects %}
+          <div class="table-wrap">
+            <table class="table-lc">
+              <thead><tr><th>Project</th><th>Status</th><th>Priority</th><th>Progress</th></tr></thead>
+              <tbody>
+                {% for project in projects %}
+                  <tr>
+                    <td><a class="fw-semibold" href="{% url 'projects:detail' project.slug %}">{{ project.title }}</a></td>
+                    <td><span class="badge-soft status-{{ project.status }}">{{ project.get_status_display }}</span></td>
+                    <td><span class="badge-soft prio-{{ project.priority }}">{{ project.get_priority_display }}</span></td>
+                    <td style="min-width: 120px;"><div class="progress" role="progressbar" aria-label="{{ project.title }} progress" aria-valuenow="{{ project.progress }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: {{ project.progress }}%"></div></div></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted mb-0">No projects are attached to this team yet. Choose this team when creating or editing a project.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    {% if can_manage %}
+      <section class="card-lc">
+        <div class="card-head"><h2>Pending invitations</h2></div>
+        <div class="card-body">
+          {% if pending_invites %}
+            {% for invitation in pending_invites %}
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-2 flex-wrap">
+                <div>
+                  <div class="fw-semibold small">{{ invitation.email }}</div>
+                  <div class="small text-muted">Invited as {{ invitation.get_role_display }} &middot; {{ invitation.created_at|naturaltime }}{% if invitation.expires_at %} &middot; expires {{ invitation.expires_at|date:"d M Y" }}{% endif %}</div>
+                </div>
+                <form method="post" action="{% url 'teams:revoke_invitation' team.slug invitation.pk %}" onsubmit="return confirm('Revoke this invitation?');">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-ghost" type="submit">Revoke</button>
+                </form>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted mb-0">No pending invitations.</p>
+          {% endif %}
+        </div>
+      </section>
+    {% endif %}
+  </div>
+
+  <aside class="d-grid gap-3">
+    {% if can_manage %}
+      <section class="card-lc">
+        <div class="card-head"><h2>Add a member</h2></div>
+        <div class="card-body">
+          <form method="post" action="{% url 'teams:add_member' team.slug %}" novalidate>
+            {% csrf_token %}
+            {% include "partials/form_field.html" with field=member_form.identifier %}
+            {% include "partials/form_field.html" with field=member_form.role %}
+            <button class="btn btn-lc btn-sm w-100" type="submit">Add member</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="card-lc">
+        <div class="card-head"><h2>Invite by email</h2></div>
+        <div class="card-body">
+          <form method="post" action="{% url 'teams:invite' team.slug %}" novalidate>
+            {% csrf_token %}
+            {% include "partials/form_field.html" with field=invite_form.email %}
+            {% include "partials/form_field.html" with field=invite_form.role %}
+            <button class="btn btn-lc btn-sm w-100" type="submit">Send invitation</button>
+          </form>
+          <p class="form-text mt-2 mb-0">Invited people accept the link after signing in with the invited email address.</p>
+        </div>
+      </section>
+    {% endif %}
+
+    {% if user.is_admin or team.owner_id == user.id %}
+      <section class="card-lc">
+        <div class="card-head"><h2>Danger zone</h2></div>
+        <div class="card-body">
+          <p class="small text-muted">Deleting a team is permanent. Teams with projects cannot be deleted until those projects are moved or removed.</p>
+          <form method="post" action="{% url 'teams:delete' team.slug %}" onsubmit="return confirm('Delete this team permanently?');">
+            {% csrf_token %}
+            <button class="btn btn-danger-soft w-100" type="submit">Delete team</button>
+          </form>
+        </div>
+      </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

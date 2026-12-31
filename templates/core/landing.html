@@ -1,0 +1,73 @@
+{% extends "base_public.html" %}
+{% block title %}Project management for developer teams{% endblock %}
+{% block content %}
+<section class="landing-hero">
+  <div>
+    <span class="eyebrow">Developer collaboration workspace</span>
+    <h1>Ship software together, <span>without the chaos.</span></h1>
+    <p class="lead">Lemon Code brings projects, tasks, teams, code snippets, GitHub repositories and an AI assistant into one focused workspace built for engineering teams.</p>
+    <div class="d-flex flex-wrap gap-2">
+      {% if user.is_authenticated %}
+        <a class="btn btn-lc" href="{% url 'core:dashboard' %}">Open your dashboard</a>
+      {% else %}
+        <a class="btn btn-lc" href="{% url 'accounts:signup' %}">Start free</a>
+        <a class="btn btn-ghost" href="{% url 'accounts:login' %}">Sign in</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hero-preview" aria-hidden="true">
+    <div class="pv-head"><i></i><i></i><i></i></div>
+    <div class="pv-row"><span>API rate limiter</span><span class="badge-soft status-in_progress">In Progress</span></div>
+    <div class="pv-row"><span>GitHub OAuth sync</span><span class="badge-soft status-review">Review</span></div>
+    <div class="pv-row"><span>Billing retry queue</span><span class="badge-soft status-done">Done</span></div>
+    <div class="pv-row"><span>Weekly productivity report</span><span class="badge-soft status-planning">Planning</span></div>
+    <div class="mt-3">
+      <div class="d-flex justify-content-between small mb-1"><span>Release 2.4 progress</span><strong>68%</strong></div>
+      <div class="progress" role="progressbar" aria-label="Release progress" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: 68%"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="feature-grid" aria-label="Platform features">
+  <article class="card-lc feature-card">
+    <div class="fi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+    <h3>Projects &amp; Kanban tasks</h3>
+    <p>Plan projects with deadlines and priorities, then move tasks through To Do, In Progress, Review and Done.</p>
+  </article>
+  <article class="card-lc feature-card">
+    <div class="fi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 4.8a3.1 3.1 0 0 1 0 6"/></svg></div>
+    <h3>Teams &amp; collaboration</h3>
+    <p>Create teams, invite members by email and discuss work with comments, attachments and activity timelines.</p>
+  </article>
+  <article class="card-lc feature-card">
+    <div class="fi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg></div>
+    <h3>Team snippet library</h3>
+    <p>Save reusable Python, Django, JavaScript, SQL and HTML snippets with syntax highlighting, tags and visibility controls.</p>
+  </article>
+  <article class="card-lc feature-card">
+    <div class="fi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 19c-1.5-4.5.5-9 4-13M4 10c4 0 8.5 1.5 12 5"/></svg></div>
+    <h3>GitHub repositories</h3>
+    <p>Connect your GitHub account with OAuth, link repositories to projects and review branches and recent commits.</p>
+  </article>
+  <article class="card-lc feature-card">
+    <div class="fi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 3l1.8 4.7L17.5 9.5l-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8Z"/><path d="M18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9Z"/></svg></div>
+    <h3>AI assistant</h3>
+    <p>Explain code, draft task descriptions, work through debugging steps and summarise project activity.</p>
+  </article>
+  <article class="card-lc feature-card">
+    <div class="fi" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+    <h3>Reports &amp; analytics</h3>
+    <p>Understand project progress, developer workload, overdue work and monthly productivity, with one-click CSV exports.</p>
+  </article>
+</section>
+
+<section class="landing-band">
+  <div class="landing-band-inner">
+    <div>
+      <h2>Built on a production-minded Django stack</h2>
+      <p>Django REST Framework APIs, role-based permissions, PostgreSQL, Celery-ready email delivery and Docker deployment.</p>
+    </div>
+    {% if not user.is_authenticated %}<a class="btn btn-lc" href="{% url 'accounts:signup' %}">Create your workspace account</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

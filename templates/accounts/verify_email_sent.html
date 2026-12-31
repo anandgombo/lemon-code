@@ -1,0 +1,21 @@
+{% extends "base_public.html" %}
+{% block title %}Verify your email{% endblock %}
+{% block content %}
+<div class="auth-main" style="min-height: 70vh;">
+  <div class="auth-card">
+    <h1>Check your inbox</h1>
+    <p class="lead-sm">We sent a verification link{% if email %} to <strong>{{ email }}</strong>{% endif %}. Open it to activate your Lemon Code account.</p>
+    {% if dev_verification_url %}
+      <div class="alert alert-info" role="status">
+        <strong>Development mode:</strong> email delivery is printed to the server console, so you can use this link directly.
+        <div class="mt-2"><a class="btn btn-lc btn-sm" href="{{ dev_verification_url }}">Verify email now</a></div>
+      </div>
+    {% endif %}
+    <p class="text-muted small">The link expires in a few days. If you changed your email address after signing up, request a new link.</p>
+    <div class="d-flex gap-2 flex-wrap">
+      <a class="btn btn-lc" href="{% url 'accounts:resend_verification' %}">Resend verification email</a>
+      <a class="btn btn-ghost" href="{% url 'accounts:login' %}">Back to sign in</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

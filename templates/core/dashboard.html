@@ -1,0 +1,174 @@
+﻿{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Dashboard{% endblock %}
+{% block topbar_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Welcome back, {{ user.first_name|default:user.username }}</h1>
+    <p>Here is what is moving across your projects and tasks today.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="{% url 'reports:index' %}">View reports</a>
+    {% if user.is_manager %}
+      <a class="btn btn-ghost" href="{% url 'projects:create' %}">New project</a>
+    {% endif %}
+    <a class="btn btn-lc" href="{% url 'tasks:create' %}">New task</a>
+  </div>
+</div>
+
+<section class="stat-grid" aria-label="Workspace statistics">
+  <a class="card-lc stat-card text-reset text-decoration-none" href="{% url 'projects:list' %}">
+    <div class="stat-label"><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span>Total projects</div>
+    <div class="stat-value">{{ dashboard.total_projects }}</div>
+    <div class="stat-hint">Across every status you can see</div>
+  </a>
+  <a class="card-lc stat-card text-reset text-decoration-none" href="{% url 'projects:list' %}?status=active">
+    <div class="stat-label"><span class="stat-icon tone-success" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h4l2 5 4-11 2 6h4"/></svg></span>Active projects</div>
+    <div class="stat-value">{{ dashboard.active_projects }}</div>
+    <div class="stat-hint">Currently in flight</div>
+  </a>
+  <a class="card-lc stat-card text-reset text-decoration-none" href="{% url 'tasks:list' %}?status=done">
+    <div class="stat-label"><span class="stat-icon tone-success" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 4 4 10-10"/></svg></span>Completed tasks</div>
+    <div class="stat-value">{{ dashboard.completed_tasks }}</div>
+    <div class="stat-hint">Delivered and marked done</div>
+  </a>
+  <a class="card-lc stat-card text-reset text-decoration-none" href="{% url 'tasks:list' %}">
+    <div class="stat-label"><span class="stat-icon tone-info" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Pending tasks</div>
+    <div class="stat-value">{{ dashboard.pending_tasks }}</div>
+    <div class="stat-hint">{{ dashboard.in_progress_tasks }} in progress &middot; {{ dashboard.review_tasks }} in review</div>
+  </a>
+  <a class="card-lc stat-card text-reset text-decoration-none" href="{% url 'tasks:list' %}?overdue=1">
+    <div class="stat-label"><span class="stat-icon tone-danger" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4 2.8 20h18.4Z"/><path d="M12 10v4M12 17v.5"/></svg></span>Overdue tasks</div>
+    <div class="stat-value" {% if dashboard.overdue_tasks %}style="color: var(--lc-danger);"{% endif %}>{{ dashboard.overdue_tasks }}</div>
+    <div class="stat-hint">Past due and not done</div>
+  </a>
+</section>
+
+<div class="dash-grid">
+  <div class="d-grid gap-3">
+    <section class="card-lc">
+      <div class="card-head">
+        <h2>Project progress</h2>
+        <a class="small" href="{% url 'projects:list' %}">All projects</a>
+      </div>
+      <div class="card-body">
+        {% if dashboard.chart_projects %}
+          {% for project in dashboard.chart_projects %}
+            <div class="hbar-row">
+              <div class="hbar-top">
+                <a href="{% url 'projects:detail' project.slug %}">{{ project.title }}</a>
+                <span class="text-muted">{{ project.progress }}% &middot; {{ project.get_status_display }}</span>
+              </div>
+              <div class="progress" role="progressbar" aria-label="{{ project.title }} progress" aria-valuenow="{{ project.progress }}" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar{% if project.progress == 100 %} done{% endif %}" style="width: {{ project.progress }}%"></div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state py-4">
+            <h3>No projects to chart yet</h3>
+            {% if user.is_manager %}
+              <p>Create your first project and add tasks to start tracking progress.</p>
+              <a class="btn btn-lc btn-sm" href="{% url 'projects:create' %}">Create project</a>
+            {% else %}
+              <p>You are not on any project yet. A project manager will add you to a project when it is ready.</p>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card-lc">
+      <div class="card-head">
+        <h2>Monthly productivity</h2>
+        <span class="text-muted small">Tasks completed in the last 6 months</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-bars" role="img" aria-label="Bar chart of tasks completed per month over the last six months">
+          {% for row in dashboard.monthly_productivity %}
+            <div class="chart-bar-col">
+              <span class="chart-bar-value">{{ row.completed }}</span>
+              <div class="chart-bar" style="height: {{ row.height }}%;" title="{{ row.label }}: {{ row.completed }} completed"></div>
+              <span class="chart-bar-label">{{ row.label }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="card-lc">
+      <div class="card-head">
+        <h2>My open tasks</h2>
+        <a class="small" href="{% url 'tasks:list' %}?assignee=me">View all</a>
+      </div>
+      {% if dashboard.my_tasks %}
+        <div class="table-wrap">
+          <table class="table-lc">
+            <thead><tr><th>Task</th><th>Project</th><th>Priority</th><th>Due</th></tr></thead>
+            <tbody>
+              {% for task in dashboard.my_tasks %}
+                <tr>
+                  <td><a class="fw-semibold" href="{% url 'tasks:detail' task.pk %}">{{ task.title }}</a></td>
+                  <td><a href="{% url 'projects:detail' task.project.slug %}">{{ task.project.title }}</a></td>
+                  <td><span class="badge-soft prio-{{ task.priority }}">{{ task.get_priority_display }}</span></td>
+                  <td>{% if task.due_date %}<span class="{% if task.is_overdue %}text-danger fw-semibold{% endif %}">{{ task.due_date|date:"d M Y" }}</span>{% else %}<span class="text-muted">No date</span>{% endif %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state py-4">
+          <h3>You are all caught up</h3>
+          <p>No open tasks are assigned to you right now.</p>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="d-grid gap-3">
+    <section class="card-lc">
+      <div class="card-head"><h2>Recent activity</h2></div>
+      <div class="card-body">
+        {% if dashboard.recent_activity %}
+          <ul class="activity-list">
+            {% for item in dashboard.recent_activity %}
+              <li class="activity-item">
+                {% if item.user %}{% if item.user.profile.avatar %}<img class="avatar avatar-sm" src="{{ item.user.profile.avatar.url }}" alt="">{% else %}<span class="avatar avatar-sm" aria-hidden="true">{{ item.user.initials }}</span>{% endif %}{% else %}<span class="avatar avatar-sm" aria-hidden="true">LC</span>{% endif %}
+                <div class="body">
+                  <div><strong>{% if item.user %}{{ item.user.display_name }}{% else %}System{% endif %}</strong> {{ item.description }}</div>
+                  <div class="time">{% if item.project %}<a href="{% url 'projects:detail' item.project.slug %}">{{ item.project.title }}</a> &middot; {% endif %}{{ item.created_at|naturaltime }}</div>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty-state py-4">
+            <h3>No activity yet</h3>
+            <p>Updates from your projects will appear here.</p>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card-lc">
+      <div class="card-head"><h2>Upcoming deadlines</h2></div>
+      <div class="card-body">
+        {% if dashboard.upcoming_deadlines %}
+          <ul class="meta-list">
+            {% for project in dashboard.upcoming_deadlines %}
+              <li>
+                <span><a class="fw-semibold" href="{% url 'projects:detail' project.slug %}">{{ project.title }}</a><br><span class="text-muted small">{{ project.deadline|date:"d M Y" }}</span></span>
+                <span class="badge-soft status-{{ project.status }}">{{ project.get_status_display }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted mb-0">No upcoming project deadlines. Add one when editing a project.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

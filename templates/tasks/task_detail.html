@@ -1,0 +1,164 @@
+﻿{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block topbar_title %}Tasks{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+      <a class="small" href="{% url 'tasks:list' %}">&larr; All tasks</a>
+      <a class="small" href="{% url 'projects:detail' project.slug %}">{{ project.title }}</a>
+      <span class="badge-soft status-{{ task.status }}">{{ task.get_status_display }}</span>
+      <span class="badge-soft prio-{{ task.priority }}">{{ task.get_priority_display }} priority</span>
+      {% if task.is_overdue %}<span class="badge-soft overdue">Overdue</span>{% endif %}
+    </div>
+    <h1>{{ task.title }}</h1>
+  </div>
+  <div class="page-actions">
+    {% if can_edit %}
+      <a class="btn btn-ghost" href="{% url 'tasks:edit' task.pk %}">Edit task</a>
+      <form method="post" action="{% url 'tasks:delete' task.pk %}" onsubmit="return confirm('Delete this task and its comments and attachments permanently?');">
+        {% csrf_token %}
+        <button class="btn btn-danger-soft" type="submit">Delete task</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="d-grid gap-3">
+    <section class="card-lc">
+      <div class="card-head"><h2>Description</h2></div>
+      <div class="card-body">
+        {% if task.description %}<div style="white-space: pre-wrap;">{{ task.description }}</div>{% else %}<p class="text-muted mb-0">No description has been written for this task yet.</p>{% endif %}
+      </div>
+    </section>
+
+    <section class="card-lc" id="comments">
+      <div class="card-head"><h2>Comments</h2><span class="badge-soft">{{ comments|length }}</span></div>
+      <div class="card-body">
+        {% if comments %}
+          <div class="mb-3">
+            {% for comment in comments %}
+              <div class="comment">
+                {% if comment.author.profile.avatar %}<img class="avatar avatar-sm" src="{{ comment.author.profile.avatar.url }}" alt="">{% else %}<span class="avatar avatar-sm" aria-hidden="true">{{ comment.author.initials }}</span>{% endif %}
+                <div class="body">
+                  <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                    <div><strong>{{ comment.author.display_name }}</strong> <span class="small text-muted">&middot; {{ comment.created_at|naturaltime }}{% if comment.updated_at > comment.created_at %} &middot; edited{% endif %}</span></div>
+                    {% if comment.author_id == user.id or can_manage %}
+                      <form method="post" action="{% url 'tasks:delete_comment' task.pk comment.pk %}" onsubmit="return confirm('Delete this comment?');">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-ghost" type="submit">Delete</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                  <p>{{ comment.body }}</p>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted">No comments yet. Start the discussion below.</p>
+        {% endif %}
+        <form method="post" action="{% url 'tasks:add_comment' task.pk %}" novalidate>
+          {% csrf_token %}
+          {% include "partials/form_field.html" with field=comment_form.body %}
+          <button class="btn btn-lc" type="submit">Post comment</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="card-lc" id="attachments">
+      <div class="card-head"><h2>Attachments</h2><span class="badge-soft">{{ attachments|length }}</span></div>
+      <div class="card-body">
+        {% if attachments %}
+          <div class="mb-3">
+            {% for attachment in attachments %}
+              <div class="attachment-row">
+                <div class="flex-grow-1 min-w-0">
+                  <a href="{% url 'tasks:download_attachment' task.pk attachment.pk %}">{{ attachment.filename }}</a>
+                  <div class="small text-muted">Uploaded by {{ attachment.uploaded_by.display_name|default:"a former member" }} &middot; {{ attachment.uploaded_at|naturaltime }}</div>
+                </div>
+                {% if attachment.uploaded_by_id == user.id or can_manage %}
+                  <form method="post" action="{% url 'tasks:delete_attachment' task.pk attachment.pk %}" onsubmit="return confirm('Remove this attachment?');">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-ghost" type="submit">Remove</button>
+                  </form>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted">No files attached yet.</p>
+        {% endif %}
+        {% if can_edit %}
+          <form method="post" action="{% url 'tasks:add_attachment' task.pk %}" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {% include "partials/form_field.html" with field=attachment_form.file %}
+            <div class="form-text mb-2">PDF, images, text, Office documents, archives and source files up to 5 MB. Files are stored privately and served only to project members.</div>
+            <button class="btn btn-ghost" type="submit">Upload file</button>
+          </form>
+        {% else %}
+          <p class="small text-muted mb-0">Attachments are read-only for you on this task.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card-lc">
+      <div class="card-head"><h2>Activity timeline</h2></div>
+      <div class="card-body">
+        {% if timeline %}
+          <ul class="timeline">
+            {% for item in timeline %}
+              <li><strong>{% if item.user %}{{ item.user.display_name }}{% else %}System{% endif %}</strong> {{ item.description }}<div class="small text-muted">{{ item.created_at|naturaltime }}</div></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted mb-0">No recorded activity for this task yet.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <aside class="d-grid gap-3">
+    <section class="card-lc">
+      <div class="card-head"><h2>Details</h2></div>
+      <div class="card-body">
+        <ul class="meta-list">
+          <li><span class="k">Project</span><span class="v"><a href="{% url 'projects:detail' project.slug %}">{{ project.title }}</a></span></li>
+          <li><span class="k">Status</span><span class="v"><span class="badge-soft status-{{ task.status }}">{{ task.get_status_display }}</span></span></li>
+          <li><span class="k">Priority</span><span class="v"><span class="badge-soft prio-{{ task.priority }}">{{ task.get_priority_display }}</span></span></li>
+          <li><span class="k">Assignee</span><span class="v">{% if task.assignee %}{{ task.assignee.display_name }}{% else %}Unassigned{% endif %}</span></li>
+          <li><span class="k">Due date</span><span class="v">{% if task.due_date %}<span class="{% if task.is_overdue %}text-danger{% endif %}">{{ task.due_date|date:"d M Y" }}</span>{% else %}No due date{% endif %}</span></li>
+          <li><span class="k">Created by</span><span class="v">{{ task.created_by.display_name|default:"—" }}</span></li>
+          <li><span class="k">Created</span><span class="v">{{ task.created_at|date:"d M Y, H:i" }}</span></li>
+          <li><span class="k">Updated</span><span class="v">{{ task.updated_at|naturaltime }}</span></li>
+          {% if task.completed_at %}<li><span class="k">Completed</span><span class="v">{{ task.completed_at|date:"d M Y, H:i" }}</span></li>{% endif %}
+        </ul>
+      </div>
+    </section>
+
+    {% if can_edit %}
+      <section class="card-lc">
+        <div class="card-head"><h2>Move task</h2></div>
+        <div class="card-body">
+          <form method="post" action="{% url 'tasks:status' task.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <label class="form-label" for="quick-status">Change status</label>
+            <select class="form-select mb-2" id="quick-status" name="status">
+              <option value="todo" {% if task.status == "todo" %}selected{% endif %}>To Do</option>
+              <option value="in_progress" {% if task.status == "in_progress" %}selected{% endif %}>In Progress</option>
+              <option value="review" {% if task.status == "review" %}selected{% endif %}>Review</option>
+              <option value="done" {% if task.status == "done" %}selected{% endif %}>Done</option>
+            </select>
+            <button class="btn btn-lc w-100" type="submit">Update status</button>
+          </form>
+        </div>
+      </section>
+    {% elif project.is_archived %}
+      <div class="alert alert-info mb-0">This project is archived, so its tasks are read-only. A project manager can restore it from the project page.</div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

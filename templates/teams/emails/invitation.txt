@@ -1,0 +1,11 @@
+Hi,
+
+{{ invitation.invited_by.display_name|default:"A Lemon Code workspace admin" }} has invited you to join the team "{{ team.name }}" on Lemon Code as {{ invitation.get_role_display }}.
+
+Accept the invitation:
+{{ accept_url }}
+
+If you were not expecting this invitation, you can ignore this email.
+
+— Lemon Code
+{{ site_url }}

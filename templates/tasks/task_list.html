@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Tasks{% endblock %}
+{% block topbar_title %}Tasks{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Tasks</h1>
+    <p>Track everything assigned across the projects you can access.</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-lc" href="{% url 'tasks:create' %}">New task</a></div>
+</div>
+
+<section class="card-lc">
+  <form method="get" class="filter-bar" role="search">
+    {% include "partials/form_field.html" with field=form.q %}
+    {% include "partials/form_field.html" with field=form.project %}
+    {% include "partials/form_field.html" with field=form.status %}
+    {% include "partials/form_field.html" with field=form.priority %}
+    {% include "partials/form_field.html" with field=form.assignee %}
+    <div class="field d-flex align-items-center" style="flex: 0 0 auto;">
+      <div class="form-check mb-0">
+        {{ form.overdue }}
+        <label class="form-check-label" for="{{ form.overdue.id_for_label }}">Overdue only</label>
+      </div>
+    </div>
+    <button class="btn btn-lc" type="submit">Apply</button>
+    <a class="btn btn-ghost" href="{% url 'tasks:list' %}">Reset</a>
+  </form>
+</section>
+
+{% if tasks %}
+  <section class="card-lc mt-3">
+    <div class="table-wrap">
+      <table class="table-lc">
+        <thead>
+          <tr><th>Task</th><th>Project</th><th>Status</th><th>Priority</th><th>Assignee</th><th>Due date</th><th>Updated</th></tr>
+        </thead>
+        <tbody>
+          {% for task in tasks %}
+            <tr>
+              <td>
+                <a class="fw-semibold" href="{% url 'tasks:detail' task.pk %}">{{ task.title }}</a>
+                {% if task.is_overdue %}<span class="badge-soft overdue ms-1">Overdue</span>{% endif %}
+              </td>
+              <td><a href="{% url 'projects:detail' task.project.slug %}">{{ task.project.title }}</a></td>
+              <td><span class="badge-soft status-{{ task.status }}">{{ task.get_status_display }}</span></td>
+              <td><span class="badge-soft prio-{{ task.priority }}">{{ task.get_priority_display }}</span></td>
+              <td>{% if task.assignee %}{{ task.assignee.display_name }}{% else %}<span class="text-muted">Unassigned</span>{% endif %}</td>
+              <td>{% if task.due_date %}<span class="{% if task.is_overdue %}text-danger fw-semibold{% endif %}">{{ task.due_date|date:"d M Y" }}</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+              <td class="text-muted">{{ task.updated_at|naturaltime }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% include "partials/pagination.html" %}
+{% else %}
+  <section class="card-lc mt-3">
+    <div class="empty-state">
+      <div class="empty-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="m7.5 12 3 3 6-6"/></svg></div>
+      <h3>No tasks found</h3>
+      {% if request.GET %}
+        <p>Nothing matches these filters. Clear them to see all of your tasks.</p>
+        <a class="btn btn-lc" href="{% url 'tasks:list' %}">Clear filters</a>
+      {% else %}
+        <p>Tasks you create or that are assigned to you across projects will appear here.</p>
+        <a class="btn btn-lc" href="{% url 'tasks:create' %}">Create a task</a>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,53 @@
+﻿{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Notifications{% endblock %}
+{% block topbar_title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Notifications</h1>
+    <p>Updates about task assignments, comments, project changes and team invitations.</p>
+  </div>
+  {% if unread_notifications %}
+    <form method="post" action="{% url 'core:notifications_read_all' %}">
+      {% csrf_token %}
+      <button class="btn btn-ghost" type="submit">Mark all as read</button>
+    </form>
+  {% endif %}
+</div>
+
+<div class="d-flex gap-2 mb-3">
+  <a class="btn btn-sm {% if tab != 'unread' %}btn-lc{% else %}btn-ghost{% endif %}" href="{% url 'core:notifications' %}">All</a>
+  <a class="btn btn-sm {% if tab == 'unread' %}btn-lc{% else %}btn-ghost{% endif %}" href="{% url 'core:notifications' %}?tab=unread">Unread{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</a>
+</div>
+
+<section class="card-lc">
+  {% if notifications %}
+    {% for notification in notifications %}
+      <div class="notif-row{% if not notification.is_read %} unread{% endif %}">
+        {% if notification.actor %}{% if notification.actor.profile.avatar %}<img class="avatar avatar-sm" src="{{ notification.actor.profile.avatar.url }}" alt="">{% else %}<span class="avatar avatar-sm" aria-hidden="true">{{ notification.actor.initials }}</span>{% endif %}{% else %}<span class="avatar avatar-sm" aria-hidden="true">LC</span>{% endif %}
+        <div class="body">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <strong>{{ notification.actor.display_name|default:"Lemon Code" }}</strong>
+            <span>{{ notification.verb }}</span>
+            {% if not notification.is_read %}<span class="badge-soft status-in_progress unread-dot">New</span>{% endif %}
+          </div>
+          {% if notification.message %}<div class="small text-muted mt-1">{{ notification.message }}</div>{% endif %}
+          <div class="small text-muted mt-1">{% if notification.project %}<a href="{% url 'projects:detail' notification.project.slug %}">{{ notification.project.title }}</a> &middot; {% endif %}{{ notification.created_at|naturaltime }}</div>
+        </div>
+        <form method="post" action="{% url 'core:notification_read' notification.pk %}" data-read-url="{% url 'core:notification_read' notification.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-ghost" type="submit">{% if notification.url %}Open{% else %}Mark read{% endif %}</button>
+        </form>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 15V10a6 6 0 1 0-12 0v5l-2 3h16Z"/><path d="M10 21h4"/></svg></div>
+      <h3>{% if tab == 'unread' %}No unread notifications{% else %}No notifications yet{% endif %}</h3>
+      <p>{% if tab == 'unread' %}You have read everything. Switch to All to review earlier updates.{% else %}When teammates assign you tasks or comment on your work, you will see it here.{% endif %}</p>
+    </div>
+  {% endif %}
+</section>
+{% include "partials/pagination.html" %}
+{% endblock %}

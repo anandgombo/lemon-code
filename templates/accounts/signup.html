@@ -1,0 +1,38 @@
+{% extends "base_public.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <aside class="auth-aside">
+    <span class="eyebrow" style="background: rgba(255,255,255,.12); color: #ffe066;">Join Lemon Code</span>
+    <h2>One workspace for the whole build.</h2>
+    <p>Create your account, verify your email, then start managing projects and collaborating with your team.</p>
+    <ul class="auth-points">
+      <li><span class="dot">1</span><span>Choose a developer or project manager role</span></li>
+      <li><span class="dot">2</span><span>Create or join teams and get invited to projects</span></li>
+      <li><span class="dot">3</span><span>Track progress with dashboards, reports and CSV exports</span></li>
+    </ul>
+  </aside>
+  <main class="auth-main">
+    <div class="auth-card">
+      <h1>Create your account</h1>
+      <p class="lead-sm">Free to get started. Email verification keeps the workspace trustworthy.</p>
+      {% if form.non_field_errors %}<div class="form-alert" role="alert">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>{% endif %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-grid">
+          {% include "partials/form_field.html" with field=form.first_name %}
+          {% include "partials/form_field.html" with field=form.last_name %}
+          {% include "partials/form_field.html" with field=form.username %}
+          {% include "partials/form_field.html" with field=form.email %}
+          {% include "partials/form_field.html" with field=form.role wrapper_class="span-2" %}
+          {% include "partials/form_field.html" with field=form.password1 %}
+          {% include "partials/form_field.html" with field=form.password2 %}
+          {% include "partials/form_field.html" with field=form.terms wrapper_class="span-2" %}
+        </div>
+        <button class="btn btn-lc w-100" type="submit">Create account</button>
+      </form>
+      <p class="auth-footer">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+    </div>
+  </main>
+</div>
+{% endblock %}
