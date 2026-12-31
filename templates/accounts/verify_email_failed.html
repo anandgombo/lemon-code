@@ -1,0 +1,16 @@
+{% extends "base_public.html" %}
+{% block title %}Verification link invalid{% endblock %}
+{% block content %}
+<div class="auth-main" style="min-height: 70vh;">
+  <div class="auth-card">
+    <h1>This verification link is invalid</h1>
+    <p class="lead-sm">It may have expired, already been used, or the account email address changed. Request a fresh link below.</p>
+    <form method="post" action="{% url 'accounts:resend_verification' %}" novalidate>
+      {% csrf_token %}
+      {% include "partials/form_field.html" with field=resend_form.email %}
+      <button class="btn btn-lc w-100" type="submit">Send a new verification link</button>
+    </form>
+    <p class="auth-footer"><a href="{% url 'accounts:login' %}">Back to sign in</a></p>
+  </div>
+</div>
+{% endblock %}

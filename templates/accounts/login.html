@@ -1,0 +1,35 @@
+{% extends "base_public.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <aside class="auth-aside">
+    <span class="eyebrow" style="background: rgba(255,255,255,.12); color: #ffe066;">Welcome back</span>
+    <h2>Pick up where your team left off.</h2>
+    <p>Your projects, tasks, snippets and team activity are waiting in one calm workspace.</p>
+    <ul class="auth-points">
+      <li><span class="dot">1</span><span>Role-based access for admins, project managers and developers</span></li>
+      <li><span class="dot">2</span><span>Kanban task tracking with comments, attachments and timelines</span></li>
+      <li><span class="dot">3</span><span>AI-assisted explanations and project summaries</span></li>
+    </ul>
+  </aside>
+  <main class="auth-main">
+    <div class="auth-card">
+      <h1>Sign in to Lemon Code</h1>
+      <p class="lead-sm">Use your username or email address.</p>
+      {% if form.non_field_errors %}<div class="form-alert" role="alert">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>{% endif %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {% include "partials/form_field.html" with field=form.username %}
+        {% include "partials/form_field.html" with field=form.password %}
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <a href="{% url 'accounts:password_reset' %}">Forgot password?</a>
+          <a href="{% url 'accounts:resend_verification' %}">Resend verification email</a>
+        </div>
+        <button class="btn btn-lc w-100" type="submit">Sign in</button>
+      </form>
+      <p class="auth-footer">New to Lemon Code? <a href="{% url 'accounts:signup' %}">Create an account</a></p>
+    </div>
+  </main>
+</div>
+{% endblock %}

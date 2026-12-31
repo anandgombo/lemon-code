@@ -1,0 +1,75 @@
+﻿{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %}{{ snippet.title }}{% endblock %}
+{% block topbar_title %}Snippets{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/syntax.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+      <a class="small" href="{% url 'snippets:list' %}">&larr; All snippets</a>
+      <span class="badge-soft">{{ snippet.get_language_display }}</span>
+      <span class="badge-soft">{{ snippet.get_category_display }}</span>
+      {% if snippet.is_public %}<span class="badge-soft status-active">Public</span>{% else %}<span class="badge-soft">Private</span>{% endif %}
+    </div>
+    <h1>{{ snippet.title }}</h1>
+    {% if snippet.description %}<p>{{ snippet.description|linebreaksbr }}</p>{% endif %}
+  </div>
+  <div class="page-actions">
+    {% if can_edit %}
+      <a class="btn btn-ghost" href="{% url 'snippets:edit' snippet.pk %}">Edit snippet</a>
+      <form method="post" action="{% url 'snippets:delete' snippet.pk %}" onsubmit="return confirm('Delete this snippet permanently?');">
+        {% csrf_token %}
+        <button class="btn btn-danger-soft" type="submit">Delete</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<section class="card-lc">
+  <div class="card-head">
+    <h2>Code</h2>
+    <button class="btn btn-sm btn-ghost" type="button" id="copy-code" data-copy-target="snippet-code">Copy code</button>
+  </div>
+  <div class="card-body">
+    <pre class="code-block"><code id="snippet-code">{{ snippet.rendered_code|safe }}</code></pre>
+  </div>
+</section>
+
+<div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mt-3">
+  <div class="d-flex gap-1 flex-wrap">
+    {% for tag in snippet.tag_list %}<span class="badge-soft">#{{ tag }}</span>{% endfor %}
+  </div>
+  <div class="small text-muted">Saved by {{ snippet.owner.display_name }} &middot; created {{ snippet.created_at|date:"d M Y" }} &middot; updated {{ snippet.updated_at|naturaltime }}</div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function () {
+  var button = document.getElementById('copy-code');
+  var code = document.getElementById('snippet-code');
+  if (!button || !code) { return; }
+  button.addEventListener('click', function () {
+    var text = code.innerText;
+    function done() {
+      button.textContent = 'Copied';
+      setTimeout(function () { button.textContent = 'Copy code'; }, 1800);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, function () { button.textContent = 'Copy failed'; });
+    } else {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand('copy'); done(); } catch (e) { button.textContent = 'Copy failed'; }
+      document.body.removeChild(area);
+    }
+  });
+})();
+</script>
+{% endblock %}

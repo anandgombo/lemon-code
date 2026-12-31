@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block topbar_title %}Teams{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ page_title }}</h1>
+    <p>{% if team %}Update the team name and description.{% else %}Name your team and describe what it works on. You will be its owner.{% endif %}</p>
+  </div>
+  <div class="page-actions">
+    {% if team %}<a class="btn btn-ghost" href="{% url 'teams:detail' team.slug %}">Cancel</a>{% else %}<a class="btn btn-ghost" href="{% url 'teams:list' %}">Back to teams</a>{% endif %}
+  </div>
+</div>
+
+<section class="card-lc" style="max-width: 720px;">
+  <div class="card-body">
+    {% if form.non_field_errors %}<div class="form-alert" role="alert">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>{% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/form_field.html" with field=form.name %}
+      {% include "partials/form_field.html" with field=form.description %}
+      <div class="d-flex gap-2 flex-wrap">
+        <button class="btn btn-lc" type="submit">{{ submit_label }}</button>
+        {% if team %}<a class="btn btn-ghost" href="{% url 'teams:detail' team.slug %}">Cancel</a>{% endif %}
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

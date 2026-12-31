@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}AI Assistant{% endblock %}
+{% block topbar_title %}AI Assistant{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>AI assistant</h1>
+    <p>Explain code, draft task descriptions, plan debugging steps and summarise project activity.</p>
+  </div>
+</div>
+
+{% if not ai_configured %}
+  <div class="alert alert-warning" role="status">
+    <strong>No AI provider is configured.</strong>
+    The assistant will answer with its built-in local analysis instead. To use a hosted model, set <code>AI_API_KEY</code> (and optionally <code>AI_MODEL</code> and <code>AI_API_BASE_URL</code>) in your environment.
+  </div>
+{% endif %}
+
+<div class="detail-grid">
+  <section class="card-lc">
+    <div class="card-head"><h2>Ask the assistant</h2></div>
+    <div class="card-body">
+      {% if form.non_field_errors %}<div class="form-alert" role="alert">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>{% endif %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="field{% if form.action.errors %} has-error{% endif %}">
+          <span class="form-label d-block">{{ form.action.label }}</span>
+          {{ form.action }}
+          {% if form.action.errors %}<ul class="errorlist" role="alert">{% for error in form.action.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <div class="form-grid mt-3">
+          {% include "partials/form_field.html" with field=form.project %}
+          {% include "partials/form_field.html" with field=form.language %}
+          {% include "partials/form_field.html" with field=form.topic wrapper_class="span-2" %}
+          {% include "partials/form_field.html" with field=form.code wrapper_class="span-2" %}
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap mt-2">
+          <button class="btn btn-lc" type="submit">Run assistant</button>
+          <span class="small text-muted">Code you paste is sent only to the configured AI provider, or processed locally when none is configured.</span>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <aside class="d-grid gap-3">
+    <section class="card-lc">
+      <div class="card-head">
+        <h2>Result</h2>
+        {% if result %}<span class="badge-soft {% if result.source == 'ai' %}status-done{% endif %}">{% if result.source == 'ai' %}AI provider{% else %}Local analysis{% endif %}</span>{% endif %}
+      </div>
+      <div class="card-body">
+        {% if result %}
+          {% if result.notice %}<div class="alert alert-info py-1 px-2 small" role="status">{{ result.notice }}</div>{% endif %}
+          <div class="assistant-output">{{ result.output }}</div>
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v3"/><path d="M5.6 5.6 7.7 7.7"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="m16.3 7.7 2.1-2.1"/><rect x="8" y="11" width="8" height="9" rx="2"/></svg></div>
+            <h3>Nothing to show yet</h3>
+            <p>Pick an action, fill in the relevant fields and press Run assistant. Results appear here with a note when a local fallback was used.</p>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+    <section class="card-lc">
+      <div class="card-head"><h2>What each action needs</h2></div>
+      <div class="card-body">
+        <ul class="meta-list">
+          <li><span class="k">Explain code</span><span class="v">Paste code (language optional)</span></li>
+          <li><span class="k">Task description</span><span class="v">Task title, optionally a project</span></li>
+          <li><span class="k">Debugging steps</span><span class="v">Problem description and/or error output</span></li>
+          <li><span class="k">Project summary</span><span class="v">Select a project</span></li>
+        </ul>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

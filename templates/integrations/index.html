@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}GitHub integration{% endblock %}
+{% block topbar_title %}GitHub{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>GitHub integration</h1>
+    <p>Connect your GitHub account, link repositories to projects and keep branch and commit information in view.</p>
+  </div>
+  <div class="page-actions">
+    {% if connected %}
+      <form method="post" action="{% url 'integrations:disconnect' %}">
+        {% csrf_token %}
+        <button class="btn btn-ghost" type="submit">Disconnect GitHub</button>
+      </form>
+    {% elif oauth_configured %}
+      <a class="btn btn-lc" href="{% url 'integrations:connect' %}">Connect GitHub</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if not oauth_configured %}
+  <div class="alert alert-warning" role="status">
+    <strong>GitHub OAuth is not configured on this server.</strong>
+    Set <code>GITHUB_CLIENT_ID</code>, <code>GITHUB_CLIENT_SECRET</code> and <code>GITHUB_REDIRECT_URI</code> in your environment to enable connecting accounts. Repositories that are already linked remain visible below.
+  </div>
+{% elif connected %}
+  <section class="card-lc mb-3">
+    <div class="card-body d-flex align-items-center gap-3 flex-wrap">
+      {% if github_user.avatar_url %}<img class="avatar" src="{{ github_user.avatar_url }}" alt="">{% else %}<span class="avatar" aria-hidden="true">{{ github_user.login|slice:":2"|upper }}</span>{% endif %}
+      <div class="flex-grow-1">
+        <div class="fw-semibold">Connected as @{{ github_user.login }}</div>
+        <div class="small text-muted">Your access token is stored only in this browser session and is never saved to the database. Disconnecting clears it immediately.</div>
+      </div>
+      <span class="badge-soft status-active">Connected</span>
+    </div>
+  </section>
+{% else %}
+  <section class="card-lc mb-3">
+    <div class="card-body d-flex align-items-center justify-content-between gap-3 flex-wrap">
+      <div>
+        <div class="fw-semibold">Connect your GitHub account</div>
+        <div class="small text-muted">You will be redirected to GitHub to authorise read-only access to your repositories. Lemon Code never sees your GitHub password.</div>
+      </div>
+      <a class="btn btn-lc" href="{% url 'integrations:connect' %}">Connect GitHub</a>
+    </div>
+  </section>
+{% endif %}
+
+{% if github_error %}
+  <div class="form-alert" role="alert">{{ github_error }}</div>
+{% endif %}
+
+<div class="detail-grid">
+  <div class="d-grid gap-3">
+    <section class="card-lc">
+      <div class="card-head"><h2>Your GitHub repositories</h2><span class="badge-soft">{{ repositories|length }}</span></div>
+      <div class="card-body">
+        {% if not oauth_configured %}
+          <div class="empty-state">
+            <h3>Connect GitHub to browse repositories</h3>
+            <p>Once OAuth credentials are configured and your account is connected, your repositories will be listed here for linking.</p>
+          </div>
+        {% elif not connected %}
+          <div class="empty-state">
+            <h3>Not connected</h3>
+            <p>Connect your GitHub account to see your repositories.</p>
+          </div>
+        {% elif repositories %}
+          {% for repo in repositories %}
+            <div class="repo-row">
+              <div class="flex-grow-1 min-w-0">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <a class="fw-semibold" href="{{ repo.html_url }}" target="_blank" rel="noopener noreferrer">{{ repo.full_name }}</a>
+                  {% if repo.private %}<span class="badge-soft">Private</span>{% endif %}
+                  {% if repo.id in linked_repo_ids %}<span class="badge-soft status-done">Linked</span>{% endif %}
+                </div>
+                <div class="small text-muted">{{ repo.description|default:"No description"|truncatechars:120 }}</div>
+                <div class="small text-muted">{{ repo.language|default:"Unknown language" }}{% if repo.default_branch %} &middot; {{ repo.default_branch }}{% endif %} &middot; {{ repo.stargazers_count|default:0 }} star{{ repo.stargazers_count|default:0|pluralize }}</div>
+              </div>
+              {% if repo.id in linked_repo_ids %}
+                <span class="small text-muted">Already linked</span>
+              {% elif manageable_projects %}
+                <form method="post" action="{% url 'integrations:link' %}" class="d-flex gap-2 align-items-center repo-link-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="full_name" value="{{ repo.full_name }}">
+                  <label class="visually-hidden" for="project-for-{{ repo.id }}">Project for {{ repo.full_name }}</label>
+                  <select class="form-select form-select-sm" id="project-for-{{ repo.id }}" name="project" required>
+                    {% for project in manageable_projects %}<option value="{{ project.pk }}">{{ project.title }}</option>{% endfor %}
+                  </select>
+                  <button class="btn btn-sm btn-lc" type="submit">Link</button>
+                </form>
+              {% else %}
+                <span class="small text-muted">No manageable projects</span>
+              {% endif %}
+            </div>
+          {% endfor %}
+          {% if not manageable_projects %}
+            <p class="small text-muted mt-2 mb-0">You can browse repositories, but only project owners and managers can link a repository to a project.</p>
+          {% endif %}
+        {% else %}
+          <div class="empty-state">
+            <h3>No repositories found</h3>
+            <p>GitHub returned no repositories for your account. Create one on GitHub or check that the authorised app can see your organisations' repositories.</p>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <aside class="d-grid gap-3">
+    <section class="card-lc">
+      <div class="card-head"><h2>Linked repositories</h2><span class="badge-soft">{{ linked|length }}</span></div>
+      <div class="card-body">
+        {% if linked %}
+          {% for repo in linked %}
+            <div class="mb-3 pb-3{% if not forloop.last %} border-bottom{% endif %}">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div class="min-w-0">
+                  <a class="fw-semibold" href="{{ repo.html_url }}" target="_blank" rel="noopener noreferrer">{{ repo.full_name }}</a>
+                  <div class="small text-muted">Project: <a href="{% url 'projects:detail' repo.project.slug %}">{{ repo.project.title }}</a></div>
+                  <div class="small text-muted">{{ repo.language|default:"Unknown language" }} &middot; {{ repo.stargazers_count }} star{{ repo.stargazers_count|pluralize }} &middot; {{ repo.forks_count }} fork{{ repo.forks_count|pluralize }}</div>
+                  <div class="small text-muted">{{ repo.branches|length }} branch{{ repo.branches|length|pluralize:"es" }} &middot; {{ repo.recent_commits|length }} recent commit{{ repo.recent_commits|length|pluralize }}{% if repo.last_synced_at %} &middot; synced {{ repo.last_synced_at|naturaltime }}{% else %} &middot; never synced{% endif %}</div>
+                </div>
+              </div>
+              {% if repo.recent_commits %}
+                <ul class="commit-list mt-2">
+                  {% for commit in repo.recent_commits|slice:":3" %}
+                    <li><code>{{ commit.sha }}</code> {{ commit.message|truncatechars:64 }} <span class="text-muted">— {{ commit.author }}</span></li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+              {% if repo.can_manage %}
+                <div class="d-flex gap-2 mt-2">
+                  <form method="post" action="{% url 'integrations:sync' repo.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-ghost" type="submit">Sync now</button>
+                  </form>
+                  <form method="post" action="{% url 'integrations:unlink' repo.pk %}" onsubmit="return confirm('Unlink {{ repo.full_name|escapejs }} from this project? Nothing is changed on GitHub.');">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-danger-soft" type="submit">Unlink</button>
+                  </form>
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <h3>No linked repositories</h3>
+            <p>Connect GitHub and link a repository to one of your projects to see its branches and recent commits here.</p>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+    <div class="small text-muted px-1">GitHub API requests are made from the server. When GitHub rate-limits requests, Lemon Code shows the error and keeps previously synced repository data.</div>
+  </aside>
+</div>
+{% endblock %}
