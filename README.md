@@ -136,6 +136,10 @@ Invoke-RestMethod -Uri http://127.0.0.1:8000/api/projects/ -Headers @{ Authoriza
 
 Capture these for a portfolio or interview after `seed_demo`: landing page, dashboard (light and dark), project kanban detail, task detail with comments and attachment, snippet library with highlighted code, reports page with charts, Swagger UI (/api/docs/). Save them in `docs/screenshots/` and reference them here.
 
+## Client training guide
+
+[`docs/CLIENT_GUIDE.md`](docs/CLIENT_GUIDE.md) is the complete step-by-step user and training manual: roles and permissions, setup, demo logins, every module walked through screen by screen, API quickstart, configuration reference, admin runbook, troubleshooting FAQ, a 3-day training agenda and a go-live checklist.
+
 ## Known limitations
 
 - Docker/PostgreSQL/Redis deployment files are provided and syntax-reviewed but not executed on the build machine (binaries not installed).
