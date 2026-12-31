@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% load humanize %}
 {% block title %}Notifications{% endblock %}
 {% block topbar_title %}Notifications{% endblock %}
@@ -33,7 +33,7 @@
             {% if not notification.is_read %}<span class="badge-soft status-in_progress unread-dot">New</span>{% endif %}
           </div>
           {% if notification.message %}<div class="small text-muted mt-1">{{ notification.message }}</div>{% endif %}
-          <div class="small text-muted mt-1">{% if notification.project %}<a href="{% url 'projects:detail' notification.project.pk %}">{{ notification.project.title }}</a> &middot; {% endif %}{{ notification.created_at|naturaltime }}</div>
+          <div class="small text-muted mt-1">{% if notification.project %}<a href="{% url 'projects:detail' notification.project.slug %}">{{ notification.project.title }}</a> &middot; {% endif %}{{ notification.created_at|naturaltime }}</div>
         </div>
         <form method="post" action="{% url 'core:notification_read' notification.pk %}" data-read-url="{% url 'core:notification_read' notification.pk %}">
           {% csrf_token %}

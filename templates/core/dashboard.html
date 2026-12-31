@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% load humanize %}
 {% block title %}Dashboard{% endblock %}
 {% block topbar_title %}Dashboard{% endblock %}
@@ -55,7 +55,7 @@
           {% for project in dashboard.chart_projects %}
             <div class="hbar-row">
               <div class="hbar-top">
-                <a href="{% url 'projects:detail' project.pk %}">{{ project.title }}</a>
+                <a href="{% url 'projects:detail' project.slug %}">{{ project.title }}</a>
                 <span class="text-muted">{{ project.progress }}% &middot; {{ project.get_status_display }}</span>
               </div>
               <div class="progress" role="progressbar" aria-label="{{ project.title }} progress" aria-valuenow="{{ project.progress }}" aria-valuemin="0" aria-valuemax="100">
@@ -104,7 +104,7 @@
               {% for task in dashboard.my_tasks %}
                 <tr>
                   <td><a class="fw-semibold" href="{% url 'tasks:detail' task.pk %}">{{ task.title }}</a></td>
-                  <td><a href="{% url 'projects:detail' task.project.pk %}">{{ task.project.title }}</a></td>
+                  <td><a href="{% url 'projects:detail' task.project.slug %}">{{ task.project.title }}</a></td>
                   <td><span class="badge-soft prio-{{ task.priority }}">{{ task.get_priority_display }}</span></td>
                   <td>{% if task.due_date %}<span class="{% if task.is_overdue %}text-danger fw-semibold{% endif %}">{{ task.due_date|date:"d M Y" }}</span>{% else %}<span class="text-muted">No date</span>{% endif %}</td>
                 </tr>
@@ -132,7 +132,7 @@
                 {% if item.user %}{% if item.user.profile.avatar %}<img class="avatar avatar-sm" src="{{ item.user.profile.avatar.url }}" alt="">{% else %}<span class="avatar avatar-sm" aria-hidden="true">{{ item.user.initials }}</span>{% endif %}{% else %}<span class="avatar avatar-sm" aria-hidden="true">LC</span>{% endif %}
                 <div class="body">
                   <div><strong>{% if item.user %}{{ item.user.display_name }}{% else %}System{% endif %}</strong> {{ item.description }}</div>
-                  <div class="time">{% if item.project %}<a href="{% url 'projects:detail' item.project.pk %}">{{ item.project.title }}</a> &middot; {% endif %}{{ item.created_at|naturaltime }}</div>
+                  <div class="time">{% if item.project %}<a href="{% url 'projects:detail' item.project.slug %}">{{ item.project.title }}</a> &middot; {% endif %}{{ item.created_at|naturaltime }}</div>
                 </div>
               </li>
             {% endfor %}
@@ -153,7 +153,7 @@
           <ul class="meta-list">
             {% for project in dashboard.upcoming_deadlines %}
               <li>
-                <span><a class="fw-semibold" href="{% url 'projects:detail' project.pk %}">{{ project.title }}</a><br><span class="text-muted small">{{ project.deadline|date:"d M Y" }}</span></span>
+                <span><a class="fw-semibold" href="{% url 'projects:detail' project.slug %}">{{ project.title }}</a><br><span class="text-muted small">{{ project.deadline|date:"d M Y" }}</span></span>
                 <span class="badge-soft status-{{ project.status }}">{{ project.get_status_display }}</span>
               </li>
             {% endfor %}
