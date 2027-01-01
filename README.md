@@ -1,5 +1,10 @@
 # Lemon Code
 
+**Live demo:** [lemon-code.onrender.com](https://lemon-code.onrender.com)
+
+> Hosted on Render's free plan — the first load after a period of inactivity can take 30–60 seconds to wake up.
+
+
 Lemon Code is an AI-powered developer collaboration and project management SaaS built with Django 5, Django REST Framework, PostgreSQL-ready configuration, Celery + Redis, and a responsive Bootstrap 5 interface with light and dark modes.
 
 ## Features
