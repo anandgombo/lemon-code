@@ -2,6 +2,8 @@
 
 Lemon Code is an AI-powered developer collaboration and project management SaaS built with Django 5, Django REST Framework, PostgreSQL-ready configuration, Celery + Redis, and a responsive Bootstrap 5 interface with light and dark modes.
 
+**Live demo:** <https://lemon-code.onrender.com> (free Render instance, sleeps after 15 minutes of inactivity — first load can take ~30 s). Demo accounts are listed in the [Demo accounts](#demo-accounts) section.
+
 ## Features
 
 - **Authentication & users** - sign up, login/logout (POST), email verification, resend verification, password reset, profile with avatar, roles Admin / Project Manager / Developer.
