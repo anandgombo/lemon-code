@@ -97,6 +97,34 @@ Stack: `web` (Gunicorn, runs migrations + collectstatic via `docker-entrypoint.s
 
 > Note: Docker, PostgreSQL and Redis server binaries were not installed on the development machine used to build this project, so the Docker stack has not been executed locally. Local development and all tests run against SQLite.
 
+## Deploy to Render (one-click, free tier)
+
+The repository contains a Render Blueprint, [`render.yaml`](render.yaml), which creates a
+free PostgreSQL database and a free Python web service (Gunicorn + WhiteNoise) in the
+Singapore region.
+
+**Blueprint (dashboard):** open
+<https://render.com/deploy?repo=https://github.com/anandgombo/lemon-code> → sign in with
+GitHub → **Apply**. Render generates `DJANGO_SECRET_KEY` and `DEMO_PASSWORD` for you; read
+the values under **Environment** in the dashboard.
+
+**API:** the same blueprint values can be created through the Render API with a Render API
+key (Postgres database + Python web service pointing at this public repository), useful
+for scripted or repeatable deploys.
+
+What Render does on every deploy:
+
+- `buildCommand`: `pip install -r requirements.txt && python manage.py collectstatic --noinput`
+- `startCommand`: `python manage.py migrate --noinput && python manage.py seed_demo && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60`
+
+The settings auto-detect Render: `DATABASE_URL` is parsed for PostgreSQL, and
+`RENDER_EXTERNAL_HOSTNAME` is added to `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` and
+`SITE_URL`. `DEBUG=False` turns on HTTPS redirect, secure cookies, HSTS and the WhiteNoise
+manifest storage. Free instances sleep after 15 minutes of inactivity (first load is slow)
+and have no persistent disk, so uploaded attachments are lost on restart; the demo seed
+re-creates the workspace data on each start. Celery runs in eager mode (no worker), and
+email uses the console backend (verification links appear in the Render logs).
+
 ## Tests
 
 ```powershell

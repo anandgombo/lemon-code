@@ -8,6 +8,7 @@ projects instead of duplicating them. Passwords below are sample credentials
 for local demos only and must never be used in production.
 """
 from datetime import timedelta
+import os
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -20,7 +21,7 @@ from snippets.models import CodeSnippet
 from tasks.models import Task, TaskComment
 from teams.models import Team, TeamMembership
 
-DEMO_PASSWORD = "LemonCode!2026"
+DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD", "LemonCode!2026")
 
 DEMO_USERS = [
     # username, email, first, last, role, job_title
