@@ -2,7 +2,7 @@
 
 Lemon Code is an AI-powered developer collaboration and project management SaaS built with Django 5, Django REST Framework, PostgreSQL-ready configuration, Celery + Redis, and a responsive Bootstrap 5 interface with light and dark modes.
 
-**Live demo:** <https://lemon-code.onrender.com> (free Render instance, sleeps after 15 minutes of inactivity — first load can take ~30 s). Demo accounts are listed in the [Demo accounts](#demo-accounts) section.
+**Live demo:** <https://lemon-code.onrender.com> (free Render instance, sleeps after 15 minutes of inactivity — first load can take ~30 s). Demo accounts are listed under [Demo accounts](#demo-accounts-sample-credentials-local-use-only).
 
 ## Features
 
@@ -65,7 +65,9 @@ Open http://127.0.0.1:8000/ (landing page) or http://127.0.0.1:8000/dashboard/ a
 
 ### Demo accounts (sample credentials, local use only)
 
-All demo users share the password `LemonCode!2026`:
+All demo users share the password `LemonCode!2026` locally. On a hosted deployment the
+password is whatever you set in the `DEMO_PASSWORD` environment variable (if unset, the
+default below is used):
 
 | Username | Email | Role |
 | --- | --- | --- |
@@ -121,7 +123,11 @@ What Render does on every deploy:
 
 The settings auto-detect Render: `DATABASE_URL` is parsed for PostgreSQL, and
 `RENDER_EXTERNAL_HOSTNAME` is added to `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` and
-`SITE_URL`. `DEBUG=False` turns on HTTPS redirect, secure cookies, HSTS and the WhiteNoise
+`SITE_URL`. Without `DATABASE_URL` the service falls back to SQLite on the ephemeral
+disk (works for a demo, data resets on each restart); to persist data, create a free
+PostgreSQL in the Render dashboard (New + → Postgres) and add its internal connection
+string as the `DATABASE_URL` environment variable on the web service, then redeploy.
+`DEBUG=False` turns on HTTPS redirect, secure cookies, HSTS and the WhiteNoise
 manifest storage. Free instances sleep after 15 minutes of inactivity (first load is slow)
 and have no persistent disk, so uploaded attachments are lost on restart; the demo seed
 re-creates the workspace data on each start. Celery runs in eager mode (no worker), and
